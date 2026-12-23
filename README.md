@@ -163,7 +163,9 @@ hello_handler(conn_t *conn, const http_request_t *req,
 
 int main(void)
 {
-    server_config_t cfg = cs_config_defaults();
+    server_config_t cfg;
+    cs_config_defaults(&cfg);
+    cfg.docroot[0] = '\0';     /* handlers only, no static files */
     cs_add_route(&cfg, "GET", "/hello", hello_handler);
     cs_server_run(&cfg);
 }
