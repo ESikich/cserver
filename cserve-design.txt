@@ -116,6 +116,7 @@ Each connection is a state machine with the following states:
     sendfile() for file responses. If EAGAIN, re-arm EPOLLOUT and
     yield -- resume on next epoll wakeup. Bytes sent count as activity,
     so request_timeout_ms limits a stalled response, not a long one.
+    If the file has shrunk since it was opened, close the connection.
     On complete drain, check Connection: keep-alive.
     -> READING_REQUEST (keep-alive) or CLOSING
 

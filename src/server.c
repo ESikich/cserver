@@ -263,6 +263,13 @@ conn_write_response(int epfd, conn_t *conn)
                 conn_close(epfd, conn);
                 return;
             }
+            if (n == 0) {
+                /* Shorter than Content-Length promised; give up */
+                cs_log(LOG_ERROR, "sendfile fd=%d: file truncated",
+                       conn->fd);
+                conn_close(epfd, conn);
+                return;
+            }
             rem -= n;
             conn->last_active_ms = cs_now_ms();
         }

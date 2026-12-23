@@ -88,6 +88,33 @@ test_send_progress_defers_timeout(void)
     return 0;
 }
 
+static int
+test_send_truncated_file(void)
+{
+    int epfd = epoll_create1(0), peer;
+    conn_t *conn = setup_send(epfd, 10, 1000, &peer);
+    if (conn == NULL) {
+        printf("SKIP: test_send_truncated_file\n");
+        return 0;
+    }
+
+    alarm(5);   /* the failure mode is an endless loop */
+    conn_write_response(epfd, conn);
+    alarm(0);
+
+    char buf[64];
+    CHECK(read(peer, buf, sizeof(buf)) == 10,
+          "truncated: what there was got sent");
+    CHECK(read(peer, buf, sizeof(buf)) == 0,
+          "truncated: connection closed");
+    CHECK(cs_conn_active_count() == 0,
+          "truncated: connection returned to pool");
+
+    close(peer);
+    close(epfd);
+    return 0;
+}
+
 /* ------------------------------------------------------------------ */
 
 int
@@ -105,6 +132,7 @@ main(void)
 } while (0)
 
     RUN(test_send_progress_defers_timeout);
+    RUN(test_send_truncated_file);
 
 #undef RUN
 
