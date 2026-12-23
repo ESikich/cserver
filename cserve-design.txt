@@ -114,8 +114,9 @@ Each connection is a state machine with the following states:
   WRITING_RESPONSE
     Drain the output buffer with writev() (scatter-gather) or
     sendfile() for file responses. If EAGAIN, re-arm EPOLLOUT and
-    yield -- resume on next epoll wakeup. On complete drain, check
-    Connection: keep-alive.
+    yield -- resume on next epoll wakeup. Bytes sent count as activity,
+    so request_timeout_ms limits a stalled response, not a long one.
+    On complete drain, check Connection: keep-alive.
     -> READING_REQUEST (keep-alive) or CLOSING
 
   CLOSING
@@ -478,6 +479,7 @@ All source lives in a flat src/ directory. No subdirectories.
     test_router.c   Unit tests for route matching.
     test_util.c     Unit tests for URL decode, path checks, HTTP-date.
     test_cache.c    Unit tests for ETag generation and conditional GET.
+    test_server.c   Tests for sending file responses.
 
   fuzz/
     fuzz_parser.c   AFL++ harness for the HTTP parser.

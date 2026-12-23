@@ -93,10 +93,23 @@ add_executable(test_cache
 )
 target_include_directories(test_cache PRIVATE include)
 
+add_executable(test_server
+    tests/test_server.c
+    src/conn.c
+    src/parser.c
+    src/router.c
+    src/static.c
+    src/response.c
+    src/log.c
+    src/util.c
+)
+target_include_directories(test_server PRIVATE include)
+
 add_test(NAME parser COMMAND test_parser)
 add_test(NAME router COMMAND test_router)
 add_test(NAME util   COMMAND test_util)
 add_test(NAME cache  COMMAND test_cache)
+add_test(NAME server COMMAND test_server)
 
 # ------------------------------------------------------------------ #
 # Fuzz target (opt-in: cmake -DFUZZ=1)                               #

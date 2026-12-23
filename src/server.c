@@ -160,6 +160,7 @@ outbuf_drain(conn_t *conn)
         }
         conn->outbuf_head =
             (conn->outbuf_head + (size_t)n) % OUTBUF_SIZE;
+        conn->last_active_ms = cs_now_ms();
     }
     return 0;
 }
@@ -263,6 +264,7 @@ conn_write_response(int epfd, conn_t *conn)
                 return;
             }
             rem -= n;
+            conn->last_active_ms = cs_now_ms();
         }
         close(conn->response.file_fd);
         conn->response.file_fd = -1;
