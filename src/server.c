@@ -692,8 +692,9 @@ cs_server_run(server_config_t *cfg)
     cs_log_open(cfg->log_file);
     cs_conn_pool_init(cfg->max_connections);
 
-    if (cfg->docroot[0] != '\0')
-        cs_static_init(cfg->docroot);
+    if (cfg->docroot[0] != '\0'
+        && cs_static_init(cfg->docroot) < 0)
+        cs_fatal("docroot '%s': %s", cfg->docroot, strerror(errno));
 
     g_listen_fd = make_listen_socket(cfg);
 

@@ -16,14 +16,15 @@
 
 static char g_docroot[PATH_MAX];
 
-void
+/* Returns 0, or -1 with errno set if docroot cannot be resolved. */
+int
 cs_static_init(const char *docroot)
 {
     if (realpath(docroot, g_docroot) == NULL) {
-        cs_log(LOG_ERROR, "docroot '%s': %s",
-               docroot, strerror(errno));
         g_docroot[0] = '\0';
+        return -1;
     }
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -117,6 +118,15 @@ int
 cs_static_handler(conn_t *conn, const http_request_t *req,
                   http_response_t *resp)
 {
+    /*
+     * Without a document root every absolute path would pass the
+     * traversal check below, exposing the whole filesystem.
+     */
+    if (g_docroot[0] == '\0') {
+        resp->status = 404;
+        return HANDLER_OK;
+    }
+
     /* Static files support GET and HEAD only */
     {
         const uint8_t *m = conn->inbuf + req->method.off;

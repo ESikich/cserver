@@ -193,7 +193,7 @@ const char *cs_get_header(const http_request_t *req,
                            conn_t *conn, const char *name);
 
 /* static.c */
-void cs_static_init(const char *docroot);
+[[nodiscard]] int cs_static_init(const char *docroot);
 int  cs_static_handler(conn_t *conn, const http_request_t *req,
                         http_response_t *resp);
 

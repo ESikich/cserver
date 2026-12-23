@@ -161,7 +161,8 @@ Violations return 400 or 413 with Connection: close.
 
 Path traversal: after URL-decode, every static file path is resolved
 with realpath() and checked to confirm it falls within the configured
-document root before any file is opened.
+document root before any file is opened. If a document root is
+configured but cannot be resolved at startup, the server exits.
 
 
 6. MEMORY MODEL
@@ -583,7 +584,8 @@ HIGH -- Buffer overflow in parser
 HIGH -- Path traversal
   URL-decoded paths could escape the document root.
   Mitigation: realpath() on every static request, prefix check against
-  document root before open().
+  document root before open(). An unresolvable document root is fatal
+  at startup, since an empty prefix would match every path.
 
 MEDIUM -- Slow-read DoS (Slowloris)
   Clients that trickle headers hold connections open.

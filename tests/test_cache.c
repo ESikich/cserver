@@ -140,7 +140,7 @@ test_static_200_has_etag_and_last_modified(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     conn_t *conn = cs_conn_alloc();
     build_conn(conn, "/test.txt", NULL, NULL);
@@ -175,7 +175,7 @@ test_static_304_inm_match(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     /* First request: get the ETag */
     conn_t *conn = cs_conn_alloc();
@@ -228,7 +228,7 @@ test_static_200_inm_no_match(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     conn_t *conn = cs_conn_alloc();
     build_conn(conn, "/test.txt", "\"deadbeef\"", NULL);
@@ -255,7 +255,7 @@ test_static_304_inm_wildcard(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     conn_t *conn = cs_conn_alloc();
     build_conn(conn, "/test.txt", "*", NULL);
@@ -284,7 +284,7 @@ test_static_304_ims_future(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     /* Set If-Modified-Since to year 2100 -- always in the future */
     conn_t *conn = cs_conn_alloc();
@@ -312,7 +312,7 @@ test_static_200_ims_past(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     /* Set If-Modified-Since to epoch -- always in the past */
     conn_t *conn = cs_conn_alloc();
@@ -344,7 +344,7 @@ test_static_405_post(void)
         return 0;
     }
 
-    cs_static_init(g_tmpdir);
+    CHECK(cs_static_init(g_tmpdir) == 0, "docroot resolves");
 
     conn_t *conn = cs_conn_alloc();
     build_conn(conn, "/test.txt", NULL, NULL);
@@ -364,6 +364,34 @@ test_static_405_post(void)
     CHECK(strstr(resp.headers, "Allow:") != NULL,
           "405-post: Allow header present");
     CHECK(resp.file_fd < 0, "405-post: no file opened");
+
+    cs_conn_free(conn);
+    teardown_tmpfile();
+    return 0;
+}
+
+static int
+test_static_missing_docroot(void)
+{
+    if (setup_tmpfile("secret") < 0) {
+        printf("SKIP: test_static_missing_docroot "
+               "(tmp file setup failed)\n");
+        return 0;
+    }
+
+    CHECK(cs_static_init("/nonexistent/docroot") < 0,
+          "missing-docroot: init reports failure");
+
+    /* An absolute path that exists must not be served */
+    conn_t *conn = cs_conn_alloc();
+    build_conn(conn, g_tmpfile, NULL, NULL);
+
+    http_response_t resp = { .file_fd = -1 };
+    int rc = cs_static_handler(conn, &conn->parser.req, &resp);
+
+    CHECK(rc == HANDLER_OK, "missing-docroot: handler returns OK");
+    CHECK(resp.status == 404, "missing-docroot: status is 404");
+    CHECK(resp.file_fd < 0, "missing-docroot: no file opened");
 
     cs_conn_free(conn);
     teardown_tmpfile();
@@ -398,6 +426,7 @@ main(void)
     RUN(test_static_304_ims_future);
     RUN(test_static_200_ims_past);
     RUN(test_static_405_post);
+    RUN(test_static_missing_docroot);
 
 #undef RUN
 

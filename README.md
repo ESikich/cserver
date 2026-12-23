@@ -59,7 +59,7 @@ All options:
 ```
 --host       <addr>   Interface to bind          (default: 0.0.0.0)
 --port       <port>   Port to listen on          (default: 8080)
---root       <path>   Document root              (default: ./www)
+--root       <path>   Document root, must exist  (default: ./www)
 --config     <path>   Path to INI file
 --log        <level>  off|error|info|debug       (default: info)
 --log-file   <path>   Log file path              (default: stdout)
